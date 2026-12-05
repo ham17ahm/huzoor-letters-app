@@ -1,5 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
+import { findModelPreset, getLegacyReplyPresetReplacement } from './modelPresetAliases';
 import type { ModelCatalog, ModelOption, ModelTask } from '../types/modelPresets';
 
 export type ModelPreset = ModelOption & {
@@ -15,6 +17,7 @@ type TaskPresets = {
 type ModelConfig = Record<ModelTask, TaskPresets>;
 
 const CONFIG_FILE = 'model-presets.json';
+const NEON_MODEL = 'gemini-4-neon';
 
 export class InvalidModelPresetError extends Error {}
 
@@ -56,7 +59,8 @@ export function resolveModelPreset(
   selection: FormDataEntryValue | null
 ): ModelPreset {
   const { defaultPreset, presets } = config[task];
-  const preset = presets.find(({ id }) => id === (selection ?? defaultPreset));
+  const id = selection ?? defaultPreset;
+  const preset = typeof id === 'string' ? findModelPreset(presets, task, id) : undefined;
   if (!preset) {
     throw new InvalidModelPresetError(
       'The selected model is no longer available for this task. Choose a model from the list and try again. Your letters and the uploaded PDF were kept.'
@@ -115,15 +119,41 @@ function parseTask(value: unknown, task: ModelTask): TaskPresets {
     return {
       id: entry.id,
       label: entry.label.trim(),
-      model: entry.model,
+      // An older config should still request Neon directly after Argon is retired.
+      model: entry.model === 'gemini-4-argon' ? NEON_MODEL : entry.model,
       generationConfig: entry.generationConfig
     };
   });
 
-  if (typeof value.defaultPreset !== 'string' || !ids.has(value.defaultPreset)) {
+  const defaultId = typeof value.defaultPreset === 'string'
+    ? findModelPreset(presets, task, value.defaultPreset)?.id
+    : undefined;
+  if (!defaultId) {
     throw new Error(`${task}.defaultPreset must match an ID in ${task}.presets.`);
   }
-  return { defaultPreset: value.defaultPreset, presets };
+  return task === 'generateReplies'
+    ? dropEquivalentLegacyReplyPresets(defaultId, presets)
+    : { defaultPreset: defaultId, presets };
+}
+
+function dropEquivalentLegacyReplyPresets(defaultPreset: string, presets: ModelPreset[]): TaskPresets {
+  const presetsById = new Map(presets.map((preset) => [preset.id, preset]));
+  const replacements = new Map<string, string>();
+
+  for (const preset of presets) {
+    const replacementId = getLegacyReplyPresetReplacement(preset.id);
+    if (!replacementId || preset.model !== NEON_MODEL) continue;
+
+    const replacement = presetsById.get(replacementId);
+    if (replacement?.model === NEON_MODEL && isDeepStrictEqual(preset.generationConfig, replacement.generationConfig)) {
+      replacements.set(preset.id, replacementId);
+    }
+  }
+
+  return {
+    defaultPreset: replacements.get(defaultPreset) ?? defaultPreset,
+    presets: presets.filter(({ id }) => !replacements.has(id))
+  };
 }
 
 function getTaskOptions({ defaultPreset, presets }: TaskPresets) {

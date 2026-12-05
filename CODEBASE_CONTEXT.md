@@ -126,8 +126,8 @@ not introduce a standalone workflow without a PDF.
 The new form retains the route's normal fields, editor actions, localization, generation, and
 printing. Its text fields and `source_pages` start empty. Standard also has an empty required
 note; note-free routes do not gain a note field. The operator enters the correct PDF page range.
-Both workflow hooks block generation, including Argon engines, when any form lacks source
-pages, and the standard note requirement remains in force. Add new is disabled during processing.
+Both workflow hooks block generation when any form lacks source pages, and the standard note
+requirement remains in force. Add new is disabled during processing.
 
 Implementation: `addLetterAfter` in `lib/letterListOperations.ts` and
 `lib/noteFree/letterListOperations.ts`, re-exported by `lib/ps/letterListOperations.ts`.
@@ -268,6 +268,11 @@ Generate Replies → review → print), with two amendments:
 - `lib/modelPresets.ts` loads and validates the file for the catalog and the task APIs.
 - The browser sends a preset ID. The server reads the Gemini model ID and generation settings
   from the file and passes them to the shared Gemini transport.
+- Reply generation defaults to Neon 4 Medium. The existing Neon 4 High preset is also available.
+  Legacy Argon reply selections keep their thinking level and route directly to Neon.
+  Older configs that still use `gemini-4-argon` send it as `gemini-4-neon`. If both presets have
+  identical generation settings, the catalog shows the Neon preset and uses it in place of an
+  Argon default. Presets with custom generation settings stay available.
 
 ---
 

@@ -23,21 +23,21 @@
     ]
   },
   "generateReplies": {
-    "defaultPreset": "argon-medium",
+    "defaultPreset": "neon-medium",
     "presets": [
       {
-        "id": "argon-medium",
-        "label": "Argon 4 Medium",
-        "model": "gemini-4-argon",
+        "id": "neon-medium",
+        "label": "Neon 4 Medium",
+        "model": "gemini-4-neon",
         "generationConfig": {
           "mediaResolution": "MEDIA_RESOLUTION_HIGH",
           "thinkingConfig": { "thinkingLevel": "medium" }
         }
       },
       {
-        "id": "argon-high",
-        "label": "Argon 4 High",
-        "model": "gemini-4-argon",
+        "id": "neon-high",
+        "label": "Neon 4 High",
+        "model": "gemini-4-neon",
         "generationConfig": {
           "mediaResolution": "MEDIA_RESOLUTION_HIGH",
           "thinkingConfig": { "thinkingLevel": "high" }
@@ -68,24 +68,6 @@
         "generationConfig": {
           "mediaResolution": "MEDIA_RESOLUTION_HIGH",
           "thinkingConfig": { "thinkingLevel": "medium" }
-        }
-      },
-      {
-        "id": "neon-medium",
-        "label": "Neon 4 Medium",
-        "model": "gemini-4-neon",
-        "generationConfig": {
-          "mediaResolution": "MEDIA_RESOLUTION_HIGH",
-          "thinkingConfig": { "thinkingLevel": "medium" }
-        }
-      },
-      {
-        "id": "neon-high",
-        "label": "Neon 4 High",
-        "model": "gemini-4-neon",
-        "generationConfig": {
-          "mediaResolution": "MEDIA_RESOLUTION_HIGH",
-          "thinkingConfig": { "thinkingLevel": "high" }
         }
       }
     ]

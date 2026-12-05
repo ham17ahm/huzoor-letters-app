@@ -84,7 +84,7 @@ for Gemini response headers or streamed output.
 
 Each workflow has a model dropdown next to **Detect PDF** and **Generate Replies**. Choose a
 preset, then press the task button to run it. The defaults are **Gemini 2.5 Flash** for detection
-and **Argon 4 Medium** for replies.
+and **Neon 4 Medium** for replies. Select **Neon 4 High** for high-thinking replies.
 
 Edit [model-presets.json](model-presets.json) in the project root to change the options on all
 four routes. Use the `detectPdf` section for detection and `generateReplies` for replies.
@@ -100,9 +100,9 @@ For example, this is a complete preset entry for the `generateReplies.presets` l
 
 ```json
 {
-  "id": "argon-medium",
-  "label": "Argon 4 Medium",
-  "model": "gemini-4-argon",
+  "id": "neon-medium",
+  "label": "Neon 4 Medium",
+  "model": "gemini-4-neon",
   "generationConfig": {
     "mediaResolution": "MEDIA_RESOLUTION_HIGH",
     "thinkingConfig": { "thinkingLevel": "medium" }
@@ -118,17 +118,21 @@ changes while a page is open, pressing a task button re-reads the list first. Wh
 preset was removed, the button stops before uploading anything and asks you to choose again.
 A failed Detect PDF keeps the current letters and uploaded PDF, so you can still generate replies.
 
+Existing Argon Medium and High reply selections map to the corresponding Neon presets. If an
+older config still lists `gemini-4-argon`, the app sends those requests directly to `gemini-4-neon`
+with the configured thinking level.
+
 ### Migrating model settings from `.env.local`
 
 The app no longer reads `GEMINI_*MODEL` variables. While any are still set, the toolbar and the
-server console name them (never their values). Move each one into `model-presets.json`, then
-delete it from `.env.local`. Keep your API key and any timeout or debug settings in `.env.local`.
+server console name them (never their values). Use the table to migrate model settings, then
+remove the old variables. Keep your API key and any timeout or debug settings in `.env.local`.
 
 | Old variable | Where it goes now |
 |---|---|
 | `GEMINI_DETECT_PDF_MODEL`, `GEMINI_PS_DETECT_PDF_MODEL`, `GEMINI_DUA_URDU_DETECT_PDF_MODEL`, `GEMINI_PS_URDU_DETECT_PDF_MODEL` | A preset in `detectPdf.presets`. Set `detectPdf.defaultPreset` to use it by default. |
 | `GEMINI_GENERATE_REPLIES_MODEL`, `GEMINI_PS_GENERATE_REPLIES_MODEL`, `GEMINI_DUA_URDU_GENERATE_REPLIES_MODEL`, `GEMINI_PS_URDU_GENERATE_REPLIES_MODEL` | A preset in `generateReplies.presets`. Set `generateReplies.defaultPreset` to use it by default. |
-| `GEMINI_ARGON_MODEL` | The `model` field of the `argon-medium` and `argon-high` presets. |
+| `GEMINI_ARGON_MODEL` | Remove it. The `neon-medium` and `neon-high` presets already use `gemini-4-neon`. |
 | `GEMINI_MODEL` | The `model` field of whichever presets should use it. |
 
 Defaults now apply to all four routes. A route can no longer have its own default model, so

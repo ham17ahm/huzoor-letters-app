@@ -11,8 +11,7 @@ npm run build                      # writes .next (dev uses .next-dev, so a runn
 npx next start -p 3057             # run in background; needs GEMINI_API_KEY in .env.local
 git checkout next-env.d.ts         # build flips it to .next/types; cosmetic, restore afterwards
 ```
-Override env per server to probe config, e.g. `GEMINI_ARGON_MODEL=bogus npx next start -p 3058`
-(use a second port to keep the normal server up).
+Model options are read from `model-presets.json` at request time.
 
 ## Test PDF
 Claude-in-Chrome `file_upload` rejects scratchpad files. Instead, in the page via `javascript_tool`:
@@ -25,13 +24,12 @@ script that writes a minimal PDF with xref offsets.
   `window.__ran` flag.
 
 ## Drive
-- Toolbar buttons: `.headerActions button`, matched by text (`Detect PDF`, `Generate Replies`,
-  `Argon 4 Medium`, `Argon 4 High`, `Print / PDF`, `Reset`).
+- Toolbar buttons include `Detect PDF`, `Generate Replies`, `Print / PDF` and `Reset`.
+  The `Generate Replies model` dropdown includes `Neon 4 Medium` and `Neon 4 High`.
 - Messages: `.errorBox`, `.successBox`; the busy label is the body text `Generating replies with …`.
-- To see what a button sends, wrap `window.fetch` and record `opts.body.get('engine')` plus status.
+- To see what a button sends, wrap `window.fetch` and record `opts.body.get('modelPreset')` plus status.
 - Routes: `/` (needs a note per letter; the note textarea is required), `/ps`, `/dua-urdu`, `/ps-urdu`.
-- Real Gemini calls cost money; one tiny PDF per path is plenty. Detect ≈ 5 s, Flash generate ≈ 10 s,
-  Argon high ≈ 45 s on first call.
+- Real Gemini calls cost money. Use a small synthetic PDF for live checks.
 
 ## Cleanup
 Stop servers by port (PowerShell `Get-NetTCPConnection -LocalPort <p>` → `Stop-Process`), close the

@@ -113,6 +113,11 @@ ${JSON.stringify(payload, null, 2)}
     - Family matters: include harmony, blessings, protection, and unity.
     - Financial difficulties: include removal of hardship, abundant sustenance, and patience.
     - General "Dua" letters: expand to include the immediate concern, broader blessings, spiritual growth, and family welfare. Do not depend on any printed note text for these.
+    
+    Language and spelling:
+    - Use UK English spelling throughout (e.g., "fulfil", "favour", "honour", "realise", "endeavours").
+    - Avoid non-English words that have a natural English equivalent (e.g., do NOT use "Barakah", "Shifa", "Sehat", "Rahmah"); use the English equivalent instead.
+    - Preserve Ahmadiyya domain-specific terms that have no direct English equivalent, such as "Jamaat", "Majlis", "Lajna", "Khilafat", "Ahmadiyyat", "Waqf", "Khuddam", "Ansar", "Nasirat", "Atfal".
 
     General requirements:
     - Relate the prayer to the dominant situation described in the letter and the note.

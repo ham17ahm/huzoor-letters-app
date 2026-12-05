@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { findModelPreset } from '@/lib/modelPresetAliases';
 import type { ModelCatalogResponse, ModelOption, ModelTask } from '@/types/modelPresets';
 
 type Props = {
@@ -59,8 +60,9 @@ export function Toolbar({
 
   function getSelected(source: ModelCatalogResponse | null, task: ModelTask): ModelOption | undefined {
     const options = source?.[task];
-    return options?.presets.find(({ id }) => id === selections[task])
-      ?? options?.presets.find(({ id }) => id === options.defaultPreset);
+    if (!options) return undefined;
+    return findModelPreset(options.presets, task, selections[task])
+      ?? options.presets.find(({ id }) => id === options.defaultPreset);
   }
 
   // Re-read the presets before each run so an edited model-presets.json is caught here,
@@ -75,7 +77,7 @@ export function Toolbar({
       const latest = await fetchModelCatalog();
       setCatalog(latest);
       setError(null);
-      const model = latest[task].presets.find(({ id }) => id === shownId);
+      const model = findModelPreset(latest[task].presets, task, shownId);
       if (!model) {
         setNotice('The model list changed. Choose a model and press the button again. Your letters were kept.');
         return;
